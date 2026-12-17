@@ -28,7 +28,7 @@ endif
 j_flag := $(subst -j,-j ,$(filter -j%, $(MAKEFLAGS)))
 
 .PHONY: default
-default: bootstrap
+default: es-bootstrap
 
 
 # NOTE(vipa, 2023-03-29): This removes all ignored files in the build
@@ -78,7 +78,7 @@ bootstrap: $(if $(wildcard build/$(BOOT_NAME)),,boot)
 	$(SET_STDLIB) $(SET_OCAMLPATH) build/$(MI_LITE_NAME) 1 src/main/mi.mc build/$(MI_MID_NAME)
 	$(SET_STDLIB) $(SET_OCAMLPATH) build/$(MI_MID_NAME) compile src/main/mi.mc --output build/$(MI_NAME)
 
-build/$(MI_NAME): $(if $(wildcard build/$(MI_NAME)),,bootstrap)
+build/$(MI_NAME): $(if $(wildcard build/$(MI_NAME)),,es-bootstrap)
 
 .PHONY: cheat
 cheat:
@@ -93,6 +93,7 @@ build/$(MI_CHEAT_NAME): $(if $(wildcard build/$(MI_CHEAT_NAME)),,cheat)
 es-bootstrap: $(if $(wildcard build/$(BOOT_NAME)),,boot)
 	$(SET_STDLIB) $(SET_OCAMLPATH) node --stack-size=4096 --max-old-space-size=16384 src/es-boot/mi-es-lite-node.mjs compile src/main/mi.mc --output build/$(MI_ES_MID_NAME)
 	$(SET_STDLIB) $(SET_OCAMLPATH) build/$(MI_ES_MID_NAME) compile src/main/mi.mc --native-parser --output build/$(MI_ES_NAME)
+	cp -f build/$(MI_ES_NAME) build/$(MI_NAME)
 
 build/$(MI_ES_NAME): $(if $(wildcard build/$(MI_ES_NAME)),,es-bootstrap)
 
@@ -108,7 +109,7 @@ es-boot: $(if $(wildcard build/$(MI_NAME)),,es-bootstrap)
 # Umbrella install/uninstall targets, for installing and uninstalling everything
 
 .PHONY: install
-install: $(if $(wildcard build/$(MI_NAME)),,bootstrap) install-boot install-stdlib install-mi
+install: $(if $(wildcard build/$(MI_NAME)),,es-bootstrap) install-boot install-stdlib install-mi
 
 .PHONY: uninstall
 uninstall: uninstall-boot uninstall-stdlib uninstall-mi
